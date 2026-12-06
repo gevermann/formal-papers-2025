@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2505.00727"
+  description: "Lean 4 formalization of \"Ratios of consecutive values of the divisor function\" (arXiv:2505.00727)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Ratios of consecutive values of the divisor function"
+    authors:
+      - "Sean Eberhard"
+    id: "https://arxiv.org/abs/2505.00727"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2505.00727"
+    source_category: "arxiv"
+    arxiv: "2505.00727"
+    arxiv_version: "v2"
+    submitted_date: "2025-10-30"
+    updated_date: "2026-09-04"
+    doi: "10.1016/j.jnt.2025.10.002"
+    note: "source_tarball_sha256=5dcbf37790296fad7597d7b4ad5ec803dd0ff0003d9bf298277365ed99818a15"
+
+classification:
+  arxiv:
+    - "math.NT"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+    - "Nat.exists_infinite_pair_e2Set_of_admissible_triple"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"
