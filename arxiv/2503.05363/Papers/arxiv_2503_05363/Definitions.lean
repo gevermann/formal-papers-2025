@@ -2,6 +2,8 @@
 Copyright (c) 2026 Formal Papers Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+module
+
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: John Haslegrave, "Lonely passengers: a
    short proof", arXiv:2503.05363 (v2), https://arxiv.org/abs/2503.05363, DOI:
@@ -11,7 +13,6 @@ Released under Apache 2.0 license as described in the file LICENSE.
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
    authors is implied. See README.md.
 -/
-module
 
 public import Mathlib.Data.Fintype.Pi
 public import Mathlib.Basic.Real.Basic

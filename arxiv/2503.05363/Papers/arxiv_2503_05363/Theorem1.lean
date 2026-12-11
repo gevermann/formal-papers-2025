@@ -2,6 +2,8 @@
 Copyright (c) 2026 Formal Papers Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+module
+
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: John Haslegrave, "Lonely passengers: a
    short proof", arXiv:2503.05363 (v2), https://arxiv.org/abs/2503.05363, DOI:
@@ -11,7 +13,6 @@ Released under Apache 2.0 license as described in the file LICENSE.
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
    authors is implied. See README.md.
 -/
-module
 
 public import Papers.arxiv_2503_05363.Definitions
 
@@ -28,7 +29,7 @@ import Papers.arxiv_2503_05363.Coupling
 /-!
 # Theorem 1: Strictly Increasing Probability of a Lonely Passenger
 
-Formalizes Theorem 1 (`\label{first}`) of John Haslegrave's *Lonely passengers: a short proof*
+Formalizes Theorem 1 of John Haslegrave's *Lonely passengers: a short proof*
 (`arXiv:2503.05363v2`, Section 2):
 for every `n ≥ 2` and `k ≥ 1`, `p_{n,k+1,1} > p_{n,k,1}`.
 -/
@@ -41,21 +42,21 @@ private def firstIdx {n : ℕ} (hn : 2 ≤ n) : Fin n := ⟨0, by omega⟩
 `i ≠ Y_1, k + 1`. -/
 private def eventB {n k : ℕ} (hn : 2 ≤ n) (m : ℕ) : Finset (Config n k) :=
   Finset.univ.filter fun σ =>
-    busCount σ.1 (Fin.last k) = 1 ∧
-    busCount σ.1 (σ.2 (firstIdx hn)).castSucc = m - 1 ∧
-    ∀ i : Fin k, i ≠ σ.2 (firstIdx hn) → busCount σ.1 i.castSucc ≠ 1
+    busCount σ.init (Fin.last k) = 1 ∧
+    busCount σ.init (σ.targets (firstIdx hn)).castSucc = m - 1 ∧
+    ∀ i : Fin k, i ≠ σ.targets (firstIdx hn) → busCount σ.init i.castSucc ≠ 1
 
 /-- Event `B'_m` from Section 2: `X_{k+1} = m`, `X_i ≠ 1` for all `i ≤ k`, and `X_{Y_j} = 0` for
 some `j < m`. -/
 private def eventB' (n k m : ℕ) : Finset (Config n k) :=
   Finset.univ.filter fun σ =>
-    busCount σ.1 (Fin.last k) = m ∧
-    (∀ i : Fin k, busCount σ.1 i.castSucc ≠ 1) ∧
-    ∃ j : Fin n, j.val < m ∧ busCount σ.1 (σ.2 j).castSucc = 0
+    busCount σ.init (Fin.last k) = m ∧
+    (∀ i : Fin k, busCount σ.init i.castSucc ≠ 1) ∧
+    ∃ j : Fin n, j.val < m ∧ busCount σ.init (σ.targets j).castSucc = 0
 
 /-- Event `C_{m,j}` from Section 2: `B'_m` intersected with `X_{Y_j} = 0`. -/
 private def eventC (n k m : ℕ) (j : Fin n) : Finset (Config n k) :=
-  (eventB' n k m).filter fun σ => busCount σ.1 (σ.2 j).castSucc = 0
+  (eventB' n k m).filter fun σ => busCount σ.init (σ.targets j).castSucc = 0
 
 private lemma eventB_subset_sdiff {n k m : ℕ} (hn : 2 ≤ n) (hm : 2 ≤ m) :
     eventB (k := k) hn m ⊆ eventA n k 1 \ eventA' n k 1 := by
@@ -71,29 +72,14 @@ private lemma eventB_subset_sdiff {n k m : ℕ} (hn : 2 ≤ n) (hm : 2 ≤ m) :
     unfold lonelyCount
     rw [Finset.card_eq_zero, Finset.filter_eq_empty_iff]
     intro i _
-    rw [busCount_reassign, hlast]
-    by_cases hi : i = σ.2 (firstIdx hn)
+    rw [busCount_reassign_of_last_eq_one (by omega) σ hlast i]
+    by_cases hi : i = σ.targets (firstIdx hn)
     · subst hi
-      have hcnt :
-          (Finset.univ.filter
-            (fun j : Fin n => j.val < 1 ∧ σ.2 j = σ.2 (firstIdx hn))).card = 1 := by
-        rw [Finset.card_eq_one]
-        refine ⟨firstIdx hn, ?_⟩
-        ext j
-        simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_singleton]
-        constructor
-        · rintro ⟨hj, _⟩; exact Fin.ext (by simp [firstIdx]; omega)
-        · rintro rfl; simp [firstIdx]
-      rw [hy1, hcnt]
+      dsimp only [firstIdx] at hy1 ⊢
+      simp only [↓reduceIte]
       omega
-    · have hcnt :
-          (Finset.univ.filter (fun j : Fin n => j.val < 1 ∧ σ.2 j = i)).card = 0 := by
-        rw [Finset.card_eq_zero, Finset.filter_eq_empty_iff]
-        intro j _
-        rintro ⟨hj, hjeq⟩
-        have hjeq0 : j = firstIdx hn := Fin.ext (by simp [firstIdx]; omega)
-        exact hi (hjeq0 ▸ hjeq).symm
-      rw [hcnt, add_zero]
+    · dsimp only [firstIdx] at hi
+      simp only [hi, ↓reduceIte, add_zero]
       exact hother i hi
 
 private lemma eventB_pairwiseDisjoint {n k : ℕ} (hn : 2 ≤ n) :
@@ -102,8 +88,10 @@ private lemma eventB_pairwiseDisjoint {n k : ℕ} (hn : 2 ≤ n) :
   simp only [Function.onFun, Finset.disjoint_left]
   intro σ h₁ h₂
   simp only [eventB, Finset.mem_filter, Finset.mem_univ, true_and] at h₁ h₂
-  simp only [Finset.mem_coe, Finset.mem_Icc] at hm₁ hm₂
-  have := h₁.2.1.symm.trans h₂.2.1
+  obtain ⟨_, hm₁_eq, _⟩ := h₁
+  obtain ⟨_, hm₂_eq, _⟩ := h₂
+  obtain ⟨hm₁_ge, _⟩ := Finset.mem_Icc.mp hm₁
+  obtain ⟨hm₂_ge, _⟩ := Finset.mem_Icc.mp hm₂
   omega
 
 private lemma sdiff_subset_biUnion_eventB' {n k : ℕ} :
@@ -113,7 +101,7 @@ private lemma sdiff_subset_biUnion_eventB' {n k : ℕ} :
   simp only [eventA', eventA, Finset.mem_filter, Finset.mem_univ, true_and, not_le,
     Nat.lt_one_iff] at hσ
   obtain ⟨hpos, hzero⟩ := hσ
-  have hall_ne : ∀ b : Fin (k + 1), busCount σ.1 b ≠ 1 := by
+  have hall_ne : ∀ b : Fin (k + 1), busCount σ.init b ≠ 1 := by
     intro b
     unfold lonelyCount at hzero
     rw [Finset.card_eq_zero, Finset.filter_eq_empty_iff] at hzero
@@ -122,24 +110,24 @@ private lemma sdiff_subset_biUnion_eventB' {n k : ℕ} :
   obtain ⟨s, hs⟩ := Finset.card_pos.mp hpos
   simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hs
   rw [busCount_reassign] at hs
-  have hs0 : busCount σ.1 s.castSucc = 0 := by
+  have hs0 : busCount σ.init s.castSucc = 0 := by
     have hne1 := hall_ne s.castSucc
     omega
   have hcnt1 :
       (Finset.univ.filter
-        (fun j : Fin n => j.val < busCount σ.1 (Fin.last k) ∧ σ.2 j = s)).card = 1 := by
+        (fun j : Fin n => j.val < busCount σ.init (Fin.last k) ∧ σ.targets j = s)).card = 1 := by
     omega
   obtain ⟨j, hj⟩ := Finset.card_pos.mp (by rw [hcnt1]; decide)
-  simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hj
-  have hm_ge1 : 1 ≤ busCount σ.1 (Fin.last k) := by omega
-  have hm_ne1 : busCount σ.1 (Fin.last k) ≠ 1 := hall_ne (Fin.last k)
-  have hm_le : busCount σ.1 (Fin.last k) ≤ n := by
+  obtain ⟨hj_lt, hj_eq⟩ := (Finset.mem_filter.mp hj).right
+  have hm_ge1 : 1 ≤ busCount σ.init (Fin.last k) := by omega
+  have hm_ne1 : busCount σ.init (Fin.last k) ≠ 1 := hall_ne (Fin.last k)
+  have hm_le : busCount σ.init (Fin.last k) ≤ n := by
     simpa [busCount] using
-      Finset.card_le_univ (Finset.univ.filter (fun p : Fin n => σ.1 p = Fin.last k))
+      Finset.card_le_univ (Finset.univ.filter (fun p : Fin n => σ.init p = Fin.last k))
   rw [Finset.mem_biUnion]
-  refine ⟨busCount σ.1 (Fin.last k), Finset.mem_Icc.mpr ⟨by omega, hm_le⟩, ?_⟩
+  refine ⟨busCount σ.init (Fin.last k), Finset.mem_Icc.mpr ⟨by omega, hm_le⟩, ?_⟩
   simp only [eventB', Finset.mem_filter, Finset.mem_univ, true_and]
-  exact ⟨fun i => hall_ne i.castSucc, j, hj.1, hj.2.symm ▸ hs0⟩
+  exact ⟨fun i => hall_ne i.castSucc, j, hj_lt, hj_eq.symm ▸ hs0⟩
 
 private lemma sdiff_ssubset_biUnion_eventB' {n k : ℕ} (hn : 2 ≤ n) (hk : 1 ≤ k) :
     eventA' n k 1 \ eventA n k 1 ⊂ (Finset.Icc 2 n).biUnion (eventB' n k) := by
@@ -147,19 +135,20 @@ private lemma sdiff_ssubset_biUnion_eventB' {n k : ℕ} (hn : 2 ≤ n) (hk : 1 �
   refine ⟨sdiff_subset_biUnion_eventB', ?_⟩
   intro heq
   let b0 : Fin k := ⟨0, by omega⟩
-  let σ : Config n k := (fun _ => Fin.last k, fun _ => b0)
+  let σ : Config n k := ⟨fun _ => Fin.last k, fun _ => b0⟩
   have hmem : σ ∈ (Finset.Icc 2 n).biUnion (eventB' n k) := by
     rw [Finset.mem_biUnion]
     refine ⟨n, Finset.mem_Icc.mpr ⟨hn, le_rfl⟩, ?_⟩
     simp only [eventB', Finset.mem_filter, Finset.mem_univ, true_and]
-    have hlast : busCount σ.1 (Fin.last k) = n := by
+    have hlast : busCount σ.init (Fin.last k) = n := by
       simp [busCount, σ]
-    have hcast : ∀ i : Fin k, busCount σ.1 i.castSucc = 0 := by
+    have hcast : ∀ i : Fin k, busCount σ.init i.castSucc = 0 := by
       intro i
       simp [busCount, σ, (Fin.castSucc_ne_last i).symm]
-    exact ⟨hlast, fun i => by rw [hcast i]; omega, firstIdx hn, by simp [firstIdx]; omega, hcast b0⟩
+    exact ⟨hlast, fun i => by rw [hcast i]; omega, firstIdx hn,
+      by dsimp only [firstIdx]; omega, hcast b0⟩
   rw [← heq, Finset.mem_sdiff] at hmem
-  have hA' := hmem.1
+  have hA' := hmem.left
   simp only [eventA', Finset.mem_filter, Finset.mem_univ, true_and] at hA'
   have hreass : reassign σ = fun _ => b0 := by
     ext p
@@ -171,7 +160,9 @@ private lemma sdiff_ssubset_biUnion_eventB' {n k : ℕ} (hn : 2 ≤ n) (hk : 1 �
     rw [Finset.card_eq_zero, Finset.filter_eq_empty_iff]
     intro i _
     by_cases hi : i = b0
-    · subst hi; simp [busCount]; omega
+    · subst hi
+      have hb : busCount (fun _ : Fin n => b0) b0 = n := by simp [busCount]
+      omega
     · simp [busCount, Ne.symm hi]
   omega
 
@@ -187,27 +178,29 @@ private lemma card_eventC_eq {n k m : ℕ} (hn : 2 ≤ n) {j : Fin n} (hj : j.va
       · subst h2; simp [sw, firstIdx, hj, hm_pos]
       · simp [sw, Equiv.swap_apply_of_ne_of_ne h1 h2]
   refine Finset.card_bij
-    (fun σ _ => (σ.1, σ.2 ∘ sw))
+    (fun σ _ => ⟨σ.init, σ.targets ∘ sw⟩)
     ?_ ?_ ?_
   · intro σ hσ
     simp only [eventC, eventB', Finset.mem_filter, Finset.mem_univ, true_and] at hσ ⊢
-    refine ⟨⟨hσ.1.1, hσ.1.2.1, ?_⟩, ?_⟩
-    · refine ⟨firstIdx hn, by simp [firstIdx]; omega, ?_⟩
-      simpa [sw, Function.comp] using hσ.2
-    · simpa [sw, Function.comp] using hσ.2
+    obtain ⟨⟨hlast, hne1, _⟩, h0⟩ := hσ
+    refine ⟨⟨hlast, hne1, ?_⟩, ?_⟩
+    · refine ⟨firstIdx hn, by dsimp only [firstIdx]; omega, ?_⟩
+      simpa [sw, Function.comp] using h0
+    · simpa [sw, Function.comp] using h0
   · intro σ₁ _ σ₂ _ heq
-    obtain ⟨h1, h2⟩ := Prod.mk.inj heq
-    refine Prod.ext h1 (funext fun p => ?_)
-    have := congrFun h2 (sw.symm p)
+    obtain ⟨hinit, htarg⟩ := Config.mk.inj heq
+    refine Config.ext hinit (funext fun p => ?_)
+    have := congrFun htarg (sw.symm p)
     simpa [Function.comp] using this
   · intro τ hτ
-    refine ⟨(τ.1, τ.2 ∘ sw), ?_, ?_⟩
+    refine ⟨⟨τ.init, τ.targets ∘ sw⟩, ?_, ?_⟩
     · simp only [eventC, eventB', Finset.mem_filter, Finset.mem_univ, true_and] at hτ ⊢
-      refine ⟨⟨hτ.1.1, hτ.1.2.1, ?_⟩, ?_⟩
+      obtain ⟨⟨hlast, hne1, _⟩, h0⟩ := hτ
+      refine ⟨⟨hlast, hne1, ?_⟩, ?_⟩
       · refine ⟨j, hj, ?_⟩
-        simpa [sw, Function.comp] using hτ.2
-      · simpa [sw, Function.comp] using hτ.2
-    · refine Prod.ext rfl (funext fun p => ?_)
+        simpa [sw, Function.comp] using h0
+      · simpa [sw, Function.comp] using h0
+    · refine Config.ext rfl (funext fun p => ?_)
       simp [sw, Function.comp]
 
 private lemma card_eventB'_le {n k m : ℕ} (hn : 2 ≤ n) (hm : m ≤ n) :
@@ -227,188 +220,220 @@ private lemma card_eventB'_le {n k m : ℕ} (hn : 2 ≤ n) (hm : m ≤ n) :
     _ ≤ ∑ j ∈ idxSet, (eventC n k m j).card := Finset.card_biUnion_le
     _ = ∑ _j ∈ idxSet, (eventC n k m (firstIdx hn)).card := by
         refine Finset.sum_congr rfl fun j hj => ?_
-        exact card_eventC_eq hn (Finset.mem_filter.mp hj).2
+        exact card_eventC_eq hn (Finset.mem_filter.mp hj).right
     _ = idxSet.card * (eventC n k m (firstIdx hn)).card := by
         rw [Finset.sum_const, smul_eq_mul]
     _ = m * (eventC n k m (firstIdx hn)).card := by
         rw [card_fin_lt hm]
 
+/-- Forward bijection map for `card_eventB_eq`. -/
+private def eventCFwd {n k : ℕ} (hn : 2 ≤ n) (x : Σ _ : Config n k, Fin n) : Config n k :=
+  ⟨fun q => if x.fst.init q = Fin.last k ∧ q ≠ x.snd then
+      (x.fst.targets (firstIdx hn)).castSucc
+    else x.fst.init q,
+   x.fst.targets⟩
+
+private lemma eventCFwd_mem_eventB {n k m : ℕ} (hn : 2 ≤ n) {σ : Config n k} {p : Fin n}
+    (hx : σ ∈ eventC n k m (firstIdx hn) ∧ p ∈ lastBusPassengers σ.init) :
+    eventCFwd hn ⟨σ, p⟩ ∈ eventB (k := k) hn m := by
+  obtain ⟨hC, hfp⟩ := hx
+  simp only [eventC, eventB', Finset.mem_filter, Finset.mem_univ, true_and] at hC
+  obtain ⟨⟨hlast, hne1, _⟩, hy0⟩ := hC
+  replace hfp : σ.init p = Fin.last k := (Finset.mem_filter.mp hfp).right
+  simp only [eventB, Finset.mem_filter, Finset.mem_univ, true_and, eventCFwd]
+  refine ⟨?_, ?_, ?_⟩
+  · unfold busCount
+    rw [Finset.card_eq_one]
+    refine ⟨p, ?_⟩
+    ext q
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_singleton]
+    by_cases hq : q = p
+    · subst hq; simp [hfp]
+    · by_cases hql : σ.init q = Fin.last k
+      · simp [hql, hq, Fin.castSucc_ne_last]
+      · simp [hql, hq]
+  · unfold busCount at hy0 ⊢
+    have hempty : ∀ q : Fin n, σ.init q ≠ (σ.targets (firstIdx hn)).castSucc := by
+      rw [Finset.card_eq_zero, Finset.filter_eq_empty_iff] at hy0
+      exact fun q => hy0 (Finset.mem_univ q)
+    have hset :
+        Finset.univ.filter (fun q : Fin n =>
+          (if σ.init q = Fin.last k ∧ q ≠ p then (σ.targets (firstIdx hn)).castSucc else σ.init q) =
+            (σ.targets (firstIdx hn)).castSucc) =
+        (lastBusPassengers σ.init).erase p := by
+      ext q
+      simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_erase,
+        lastBusPassengers]
+      by_cases hql : σ.init q = Fin.last k
+      · by_cases hqp : q = p
+        · subst hqp; simp [hql, (Fin.castSucc_ne_last _).symm]
+        · simp [hql, hqp]
+      · simp [hql, hempty q]
+    have hp_mem : p ∈ lastBusPassengers σ.init := Finset.mem_filter.mpr ⟨Finset.mem_univ p, hfp⟩
+    rw [hset, Finset.card_erase_of_mem hp_mem, card_lastBusPassengers, hlast]
+  · intro i hi
+    have hset :
+        Finset.univ.filter (fun q : Fin n =>
+          (if σ.init q = Fin.last k ∧ q ≠ p then (σ.targets (firstIdx hn)).castSucc else σ.init q) =
+            i.castSucc) =
+        Finset.univ.filter (fun q : Fin n => σ.init q = i.castSucc) := by
+      ext q
+      simp only [Finset.mem_filter, Finset.mem_univ, true_and]
+      by_cases hql : σ.init q = Fin.last k
+      · by_cases hqp : q = p
+        · simp [hqp]
+        · simp [hql, hqp, Ne.symm hi, (Fin.castSucc_ne_last i).symm]
+      · simp [hql]
+    unfold busCount
+    rw [hset]
+    exact hne1 i
+
+private lemma eventCFwd_inj {n k m : ℕ} (hn : 2 ≤ n)
+    {x₁ x₂ : Σ _ : Config n k, Fin n}
+    (hx₁ : x₁.fst ∈ eventC n k m (firstIdx hn) ∧ x₁.snd ∈ lastBusPassengers x₁.fst.init)
+    (hx₂ : x₂.fst ∈ eventC n k m (firstIdx hn) ∧ x₂.snd ∈ lastBusPassengers x₂.fst.init)
+    (heq : eventCFwd hn x₁ = eventCFwd hn x₂) : x₁ = x₂ := by
+  rcases x₁ with ⟨σ₁, p₁⟩
+  rcases x₂ with ⟨σ₂, p₂⟩
+  obtain ⟨hC₁, hfp₁⟩ := hx₁
+  obtain ⟨hC₂, hfp₂⟩ := hx₂
+  have hinit₁ : σ₁.init p₁ = Fin.last k := (Finset.mem_filter.mp hfp₁).right
+  have hinit₂ : σ₂.init p₂ = Fin.last k := (Finset.mem_filter.mp hfp₂).right
+  have hy0₁ : busCount σ₁.init (σ₁.targets (firstIdx hn)).castSucc = 0 :=
+    (Finset.mem_filter.mp hC₁).right
+  have hy0₂ : busCount σ₂.init (σ₂.targets (firstIdx hn)).castSucc = 0 :=
+    (Finset.mem_filter.mp hC₂).right
+  obtain ⟨hf_raw, hy⟩ := Config.mk.inj heq
+  have hf : ∀ q : Fin n,
+      (if σ₁.init q = Fin.last k ∧ q ≠ p₁ then (σ₁.targets (firstIdx hn)).castSucc
+       else σ₁.init q) =
+      (if σ₂.init q = Fin.last k ∧ q ≠ p₂ then (σ₂.targets (firstIdx hn)).castSucc
+       else σ₂.init q) :=
+    fun q => congrFun hf_raw q
+  have hp : p₁ = p₂ := by
+    have h1 := hf p₁
+    simp only [ne_eq, not_true_eq_false, and_false, ↓reduceIte, hinit₁] at h1
+    by_contra hne
+    by_cases h2l : σ₂.init p₁ = Fin.last k
+    · simp only [h2l, hne, not_false_eq_true, and_self, ↓reduceIte] at h1
+      exact Fin.castSucc_ne_last _ h1.symm
+    · simp only [h2l, false_and, ↓reduceIte] at h1
+      exact h2l h1.symm
+  subst hp
+  have hσ1 : σ₁.init = σ₂.init := by
+    funext q
+    have hq := hf q
+    rw [hy] at hq
+    have hempty₁ : σ₁.init q ≠ (σ₂.targets (firstIdx hn)).castSucc := by
+      rw [hy] at hy0₁
+      unfold busCount at hy0₁
+      rw [Finset.card_eq_zero, Finset.filter_eq_empty_iff] at hy0₁
+      exact hy0₁ (Finset.mem_univ q)
+    have hempty₂ : σ₂.init q ≠ (σ₂.targets (firstIdx hn)).castSucc := by
+      unfold busCount at hy0₂
+      rw [Finset.card_eq_zero, Finset.filter_eq_empty_iff] at hy0₂
+      exact hy0₂ (Finset.mem_univ q)
+    split_ifs at hq with h1 h2 h2
+    · rw [h1.left, h2.left]
+    · exact False.elim (hempty₂ hq.symm)
+    · exact False.elim (hempty₁ hq)
+    · exact hq
+  have hσ : σ₁ = σ₂ := Config.ext hσ1 hy
+  subst hσ
+  rfl
+
+private lemma eventCFwd_surj {n k m : ℕ} (hn : 2 ≤ n) (hm : 2 ≤ m) (τ : Config n k)
+    (hτ : τ ∈ eventB (k := k) hn m) :
+    ∃ x ∈ (eventC n k m (firstIdx hn)).sigma (fun σ => lastBusPassengers σ.init),
+      eventCFwd hn x = τ := by
+  simp only [eventB, Finset.mem_filter, Finset.mem_univ, true_and] at hτ
+  obtain ⟨hlast, hy1, hother⟩ := hτ
+  obtain ⟨p, hp_set⟩ := Finset.card_eq_one.mp hlast
+  have hp_last : τ.init p = Fin.last k := by
+    have : p ∈ Finset.univ.filter (fun q : Fin n => τ.init q = Fin.last k) := by
+      rw [hp_set]; exact Finset.mem_singleton_self p
+    exact (Finset.mem_filter.mp this).right
+  have hp_uniq : ∀ q : Fin n, τ.init q = Fin.last k → q = p := by
+    intro q hq
+    have : q ∈ Finset.univ.filter (fun x : Fin n => τ.init x = Fin.last k) :=
+      Finset.mem_filter.mpr ⟨Finset.mem_univ q, hq⟩
+    rw [hp_set, Finset.mem_singleton] at this
+    exact this
+  let σ : Config n k :=
+    ⟨fun q => if τ.init q = (τ.targets (firstIdx hn)).castSucc then Fin.last k else τ.init q,
+     τ.targets⟩
+  refine ⟨⟨σ, p⟩, ?_, ?_⟩
+  · simp only [Finset.mem_sigma, eventC, eventB', lastBusPassengers,
+      Finset.mem_filter, Finset.mem_univ, true_and]
+    have hσ_y0 : busCount σ.init (σ.targets (firstIdx hn)).castSucc = 0 := by
+      unfold busCount
+      rw [Finset.card_eq_zero, Finset.filter_eq_empty_iff]
+      intro q _
+      simp only [σ]
+      split_ifs with hq
+      · exact (Fin.castSucc_ne_last _).symm
+      · exact hq
+    have hσ_last : busCount σ.init (Fin.last k) = m := by
+      unfold busCount
+      let Y1set :=
+        Finset.univ.filter (fun q : Fin n => τ.init q = (τ.targets (firstIdx hn)).castSucc)
+      have hset : Finset.univ.filter (fun q : Fin n => σ.init q = Fin.last k) = insert p Y1set := by
+        ext q
+        simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_insert, σ, Y1set]
+        by_cases hq : τ.init q = (τ.targets (firstIdx hn)).castSucc
+        · simp [hq]
+        · simp only [hq, ↓reduceIte, or_false]
+          exact ⟨hp_uniq q, fun h => h ▸ hp_last⟩
+      have hp_not_in : p ∉ Y1set := by
+        simp only [Y1set, Finset.mem_filter, Finset.mem_univ, true_and, hp_last]
+        exact (Fin.castSucc_ne_last _).symm
+      rw [hset, Finset.card_insert_of_notMem hp_not_in]
+      have : Y1set.card = m - 1 := hy1
+      omega
+    refine ⟨⟨⟨hσ_last, ?_, firstIdx hn, by dsimp only [firstIdx]; omega, hσ_y0⟩, hσ_y0⟩, ?_⟩
+    · intro i
+      by_cases hi : i = τ.targets (firstIdx hn)
+      · subst hi; rw [hσ_y0]; omega
+      · have hset : Finset.univ.filter (fun q : Fin n => σ.init q = i.castSucc) =
+            Finset.univ.filter (fun q : Fin n => τ.init q = i.castSucc) := by
+          ext q
+          simp only [Finset.mem_filter, Finset.mem_univ, true_and, σ]
+          split_ifs with hq
+          · simp [hq, Ne.symm hi, (Fin.castSucc_ne_last i).symm]
+          · rfl
+        unfold busCount
+        rw [hset]
+        exact hother i hi
+    · simp only [σ, hp_last, (Fin.castSucc_ne_last _).symm, ↓reduceIte]
+  · refine Config.ext (funext fun q => ?_) rfl
+    simp only [eventCFwd, σ]
+    by_cases hq : τ.init q = (τ.targets (firstIdx hn)).castSucc
+    · have hqp : q ≠ p := by
+        intro h; subst h; rw [hp_last] at hq; exact (Fin.castSucc_ne_last _).symm hq
+      simp [hq, hqp]
+    · by_cases hql : τ.init q = Fin.last k
+      · have hqp := hp_uniq q hql
+        subst hqp; simp [hql]
+      · simp [hq, hql]
+
 /-- Core bijection of Theorem 1: `|B_m| = m * |C_{m,1}|`. -/
 private lemma card_eventB_eq {n k m : ℕ} (hn : 2 ≤ n) (hm : 2 ≤ m) :
     (eventB (k := k) hn m).card = m * (eventC n k m (firstIdx hn)).card := by
-  let sigFin := (eventC n k m (firstIdx hn)).sigma (fun σ => lastBusPassengers σ.1)
+  let sigFin := (eventC n k m (firstIdx hn)).sigma (fun σ => lastBusPassengers σ.init)
   have hsig : sigFin.card = m * (eventC n k m (firstIdx hn)).card := by
     rw [Finset.card_sigma]
-    have hconst : ∀ σ ∈ eventC n k m (firstIdx hn), (lastBusPassengers σ.1).card = m := by
+    have hconst : ∀ σ ∈ eventC n k m (firstIdx hn), (lastBusPassengers σ.init).card = m := by
       intro σ hσ
       simp only [eventC, eventB', Finset.mem_filter, Finset.mem_univ, true_and] at hσ
-      exact hσ.1.1
+      exact hσ.left.left
     rw [Finset.sum_congr rfl hconst, Finset.sum_const, smul_eq_mul, mul_comm]
   rw [← hsig]
   symm
-  let fwd : (x : Σ _ : Config n k, Fin n) → Config n k := fun ⟨σ, p⟩ =>
-    (fun q => if σ.1 q = Fin.last k ∧ q ≠ p then (σ.2 (firstIdx hn)).castSucc else σ.1 q, σ.2)
-  refine Finset.card_bij (fun x _ => fwd x) ?_ ?_ ?_
-  · rintro ⟨σ, p⟩ hx
-    simp only [sigFin, Finset.mem_sigma, eventC, eventB', lastBusPassengers,
-      Finset.mem_filter, Finset.mem_univ, true_and] at hx
-    obtain ⟨⟨⟨hlast, hne1, _⟩, hy0⟩, hfp⟩ := hx
-    simp only [eventB, Finset.mem_filter, Finset.mem_univ, true_and, fwd]
-    refine ⟨?_, ?_, ?_⟩
-    · unfold busCount
-      rw [Finset.card_eq_one]
-      refine ⟨p, ?_⟩
-      ext q
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_singleton]
-      by_cases hq : q = p
-      · subst hq; simp [hfp]
-      · by_cases hql : σ.1 q = Fin.last k
-        · simp [hql, hq, Fin.castSucc_ne_last]
-        · simp [hql, hq]
-    · unfold busCount at hy0 ⊢
-      have hempty : ∀ q : Fin n, σ.1 q ≠ (σ.2 (firstIdx hn)).castSucc := by
-        rw [Finset.card_eq_zero, Finset.filter_eq_empty_iff] at hy0
-        exact fun q => hy0 (Finset.mem_univ q)
-      have hset :
-          Finset.univ.filter (fun q : Fin n =>
-            (if σ.1 q = Fin.last k ∧ q ≠ p then (σ.2 (firstIdx hn)).castSucc else σ.1 q) =
-              (σ.2 (firstIdx hn)).castSucc) =
-          (lastBusPassengers σ.1).erase p := by
-        ext q
-        simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_erase,
-          lastBusPassengers]
-        by_cases hql : σ.1 q = Fin.last k
-        · by_cases hqp : q = p
-          · subst hqp; simp [hql, (Fin.castSucc_ne_last _).symm]
-          · simp [hql, hqp]
-        · simp [hql, hempty q]
-      have hp_mem : p ∈ lastBusPassengers σ.1 := Finset.mem_filter.mpr ⟨Finset.mem_univ p, hfp⟩
-      rw [hset, Finset.card_erase_of_mem hp_mem, card_lastBusPassengers, hlast]
-    · intro i hi
-      have hset :
-          Finset.univ.filter (fun q : Fin n =>
-            (if σ.1 q = Fin.last k ∧ q ≠ p then (σ.2 (firstIdx hn)).castSucc else σ.1 q) =
-              i.castSucc) =
-          Finset.univ.filter (fun q : Fin n => σ.1 q = i.castSucc) := by
-        ext q
-        simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-        by_cases hql : σ.1 q = Fin.last k
-        · by_cases hqp : q = p
-          · simp [hqp]
-          · simp [hql, hqp, Ne.symm hi, (Fin.castSucc_ne_last i).symm]
-        · simp [hql]
-      unfold busCount
-      rw [hset]
-      exact hne1 i
-  · rintro ⟨σ₁, p₁⟩ hx₁ ⟨σ₂, p₂⟩ hx₂ hfeq
-    simp only [sigFin, Finset.mem_sigma, eventC, eventB', lastBusPassengers,
-      Finset.mem_filter, Finset.mem_univ, true_and] at hx₁ hx₂
-    obtain ⟨hf_raw, hy⟩ := Prod.mk.inj hfeq
-    have hf : ∀ q : Fin n,
-        (if σ₁.1 q = Fin.last k ∧ q ≠ p₁ then (σ₁.2 (firstIdx hn)).castSucc else σ₁.1 q) =
-        (if σ₂.1 q = Fin.last k ∧ q ≠ p₂ then (σ₂.2 (firstIdx hn)).castSucc else σ₂.1 q) :=
-      fun q => congrFun hf_raw q
-    have hp : p₁ = p₂ := by
-      have h1 := hf p₁
-      simp only [ne_eq, not_true_eq_false, and_false, ↓reduceIte, hx₁.2] at h1
-      by_contra hne
-      by_cases h2l : σ₂.1 p₁ = Fin.last k
-      · simp only [h2l, hne, not_false_eq_true, and_self, ↓reduceIte] at h1
-        exact Fin.castSucc_ne_last _ h1.symm
-      · simp only [h2l, false_and, ↓reduceIte] at h1
-        exact h2l h1.symm
-    subst hp
-    have hσ1 : σ₁.1 = σ₂.1 := by
-      funext q
-      have hq := hf q
-      rw [hy] at hq
-      have hempty₁ : σ₁.1 q ≠ (σ₂.2 (firstIdx hn)).castSucc := by
-        have h0 := hx₁.1.2
-        rw [hy] at h0
-        unfold busCount at h0
-        rw [Finset.card_eq_zero, Finset.filter_eq_empty_iff] at h0
-        exact h0 (Finset.mem_univ q)
-      have hempty₂ : σ₂.1 q ≠ (σ₂.2 (firstIdx hn)).castSucc := by
-        have h0 := hx₂.1.2
-        unfold busCount at h0
-        rw [Finset.card_eq_zero, Finset.filter_eq_empty_iff] at h0
-        exact h0 (Finset.mem_univ q)
-      split_ifs at hq with h1 h2 h2
-      · rw [h1.1, h2.1]
-      · exact False.elim (hempty₂ hq.symm)
-      · exact False.elim (hempty₁ hq)
-      · exact hq
-    have hσ : σ₁ = σ₂ := Prod.ext hσ1 hy
-    subst hσ
-    rfl
-  · intro τ hτ
-    simp only [eventB, Finset.mem_filter, Finset.mem_univ, true_and] at hτ
-    obtain ⟨hlast, hy1, hother⟩ := hτ
-    obtain ⟨p, hp_set⟩ := Finset.card_eq_one.mp hlast
-    have hp_last : τ.1 p = Fin.last k := by
-      have : p ∈ Finset.univ.filter (fun q : Fin n => τ.1 q = Fin.last k) := by
-        rw [hp_set]; exact Finset.mem_singleton_self p
-      exact (Finset.mem_filter.mp this).2
-    have hp_uniq : ∀ q : Fin n, τ.1 q = Fin.last k → q = p := by
-      intro q hq
-      have : q ∈ Finset.univ.filter (fun x : Fin n => τ.1 x = Fin.last k) :=
-        Finset.mem_filter.mpr ⟨Finset.mem_univ q, hq⟩
-      rw [hp_set, Finset.mem_singleton] at this
-      exact this
-    let σ : Config n k :=
-      (fun q => if τ.1 q = (τ.2 (firstIdx hn)).castSucc then Fin.last k else τ.1 q, τ.2)
-    refine ⟨⟨σ, p⟩, ?_, ?_⟩
-    · simp only [sigFin, Finset.mem_sigma, eventC, eventB', lastBusPassengers,
-        Finset.mem_filter, Finset.mem_univ, true_and]
-      have hσ_y0 : busCount σ.1 (σ.2 (firstIdx hn)).castSucc = 0 := by
-        unfold busCount
-        rw [Finset.card_eq_zero, Finset.filter_eq_empty_iff]
-        intro q _
-        simp only [σ]
-        split_ifs with hq
-        · exact (Fin.castSucc_ne_last _).symm
-        · exact hq
-      have hσ_last : busCount σ.1 (Fin.last k) = m := by
-        unfold busCount
-        let Y1set := Finset.univ.filter (fun q : Fin n => τ.1 q = (τ.2 (firstIdx hn)).castSucc)
-        have hset : Finset.univ.filter (fun q : Fin n => σ.1 q = Fin.last k) = insert p Y1set := by
-          ext q
-          simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_insert, σ, Y1set]
-          by_cases hq : τ.1 q = (τ.2 (firstIdx hn)).castSucc
-          · simp [hq]
-          · simp only [hq, ↓reduceIte, or_false]
-            exact ⟨hp_uniq q, fun h => h ▸ hp_last⟩
-        have hp_not_in : p ∉ Y1set := by
-          simp only [Y1set, Finset.mem_filter, Finset.mem_univ, true_and, hp_last]
-          exact (Fin.castSucc_ne_last _).symm
-        rw [hset, Finset.card_insert_of_notMem hp_not_in]
-        have : Y1set.card = m - 1 := hy1
-        omega
-      refine ⟨⟨⟨hσ_last, ?_, firstIdx hn, by simp [firstIdx]; omega, hσ_y0⟩, hσ_y0⟩, ?_⟩
-      · intro i
-        by_cases hi : i = τ.2 (firstIdx hn)
-        · subst hi; rw [hσ_y0]; omega
-        · have hset : Finset.univ.filter (fun q : Fin n => σ.1 q = i.castSucc) =
-              Finset.univ.filter (fun q : Fin n => τ.1 q = i.castSucc) := by
-            ext q
-            simp only [Finset.mem_filter, Finset.mem_univ, true_and, σ]
-            split_ifs with hq
-            · simp [hq, Ne.symm hi, (Fin.castSucc_ne_last i).symm]
-            · rfl
-          unfold busCount
-          rw [hset]
-          exact hother i hi
-      · simp only [σ, hp_last, (Fin.castSucc_ne_last _).symm, ↓reduceIte]
-    · refine Prod.ext (funext fun q => ?_) rfl
-      simp only [fwd, σ]
-      by_cases hq : τ.1 q = (τ.2 (firstIdx hn)).castSucc
-      · have hqp : q ≠ p := by
-          intro h; subst h; rw [hp_last] at hq; exact (Fin.castSucc_ne_last _).symm hq
-        simp [hq, hqp]
-      · by_cases hql : τ.1 q = Fin.last k
-        · have hqp := hp_uniq q hql
-          subst hqp; simp [hql]
-        · simp [hq, hql]
+  refine Finset.card_bij (fun x _ => eventCFwd hn x)
+    (fun _ hx => eventCFwd_mem_eventB hn (Finset.mem_sigma.mp hx))
+    (fun _ hx₁ _ hx₂ heq =>
+      eventCFwd_inj hn (Finset.mem_sigma.mp hx₁) (Finset.mem_sigma.mp hx₂) heq)
+    (fun τ hτ => by simpa [sigFin] using eventCFwd_surj hn hm τ hτ)
 
 public section
 
@@ -429,10 +454,10 @@ theorem theorem_one {n k : ℕ} (hn : 2 ≤ n) (hk : 1 ≤ k) :
       ((Finset.Icc 2 n).biUnion (eventB' n k)).card
         ≤ ∑ m ∈ Finset.Icc 2 n, (eventB' n k m).card := Finset.card_biUnion_le
       _ ≤ ∑ m ∈ Finset.Icc 2 n, m * (eventC n k m (firstIdx hn)).card := by
-          refine Finset.sum_le_sum fun m hm => card_eventB'_le hn (Finset.mem_Icc.mp hm).2
+          refine Finset.sum_le_sum fun m hm => card_eventB'_le hn (Finset.mem_Icc.mp hm).right
       _ = ∑ m ∈ Finset.Icc 2 n, (eventB (k := k) hn m).card := by
           refine Finset.sum_congr rfl fun m hm =>
-            (card_eventB_eq hn (Finset.mem_Icc.mp hm).1).symm
+            (card_eventB_eq hn (Finset.mem_Icc.mp hm).left).symm
   have hlower :
       ∑ m ∈ Finset.Icc 2 n, (eventB (k := k) hn m).card ≤
         (eventA n k 1 \ eventA' n k 1).card := by
@@ -440,7 +465,7 @@ theorem theorem_one {n k : ℕ} (hn : 2 ≤ n) (hk : 1 ≤ k) :
     refine Finset.card_le_card ?_
     rw [Finset.biUnion_subset]
     intro m hm
-    exact eventB_subset_sdiff hn (Finset.mem_Icc.mp hm).1
+    exact eventB_subset_sdiff hn (Finset.mem_Icc.mp hm).left
   omega
 
 end

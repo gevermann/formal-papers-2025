@@ -28,7 +28,7 @@ stochastically dominates $L_n^{(k)}$ (Theorem 2).
 | :--- | :--- | :--- |
 | Section 1 (Introduction) | Bus occupancy `X_i`, lonely passenger count `L_n^(k)`, tail probability `p_{n,k,r}`, strict stochastic dominance `L_n^(k+1) ≻ L_n^(k)` | `Papers.arxiv_2503_05363.busCount`, `lonelyCount`, `lonelyProb`, `StochasticallyDominates` (`Definitions.lean`) |
 | Section 2 (Setup) | Configuration space `[k+1]^n × [k]^n`, bus-reassignment coupling, uniform marginal laws | `Papers.arxiv_2503_05363.Config`, `reassign`, `busCount_reassign`, `card_filter_reassign`, `card_filter_fst` (`Coupling.lean`) |
-| Section 2, Theorem 1 (`\label{first}`) | `p_{n,k+1,1} > p_{n,k,1}` for all `n ≥ 2`, `k ≥ 1` | `Papers.arxiv_2503_05363.theorem_one` (`Theorem1.lean`) |
+| Section 2, Theorem 1 | `p_{n,k+1,1} > p_{n,k,1}` for all `n ≥ 2`, `k ≥ 1` | `Papers.arxiv_2503_05363.theorem_one` (`Theorem1.lean`) |
 | Section 2, Theorem 2 | `p_{n,k,r} ≤ p_{n,k+1,r}` for all `r` and `L_n^(k+1) ≻ L_n^(k)` for all `n ≥ 2`, `k ≥ 1` | `Papers.arxiv_2503_05363.lonelyProb_le_succ`, `theorem_two` (`Theorem2.lean`) |
 | Non-vacuity witness | Concrete verification at `n = 2, k = 1` | `Main.lean` |
 
